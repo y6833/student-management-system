@@ -39,4 +39,10 @@ public interface StudentService{
 
     List<Student> getstudentListByGradeAndMajor(String examGrade, String examMajor);
 
+    /**
+     * 根据班级ID获取学生列表
+     * @param classId 班级ID
+     * @return 学生列表
+     */
+    List<Student> getStudentsByClassId(String classId);
 }

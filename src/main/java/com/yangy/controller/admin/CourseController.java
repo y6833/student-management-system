@@ -122,6 +122,16 @@ public class CourseController {
     }
 
     /**
+     * 获取课程列表
+     * @return 课程列表
+     */
+    @GetMapping("/getCourseList")
+    public Result getCourseList() {
+        List<Course> courseList = courseService.list();
+        return Result.success(courseList);
+    }
+
+    /**
      * 获取科目列表
      *
      * @return

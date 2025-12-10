@@ -152,6 +152,18 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
         return studentMapper. getstudentListByGradeAndMajor(examGrade,examMajor);
     }
 
+    /**
+     * 根据班级ID获取学生列表
+     * @param classId 班级ID
+     * @return 学生列表
+     */
+    @Override
+    public List<Student> getStudentsByClassId(String classId) {
+        QueryWrapper<Student> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("class_id", classId);
+        return list(queryWrapper);
+    }
+
     @Override
     public List<Student> findAll(){
         return list();

@@ -119,4 +119,47 @@ public interface ScoreService {
     List<StudentScores> getstudentScoresListByActive(List<StudentScores> studentScoresList);
 
     String getProposal(String tableName, String scoresId);
+
+    /**
+     * 根据班级和学科获取成绩列表
+     * @param tableName 成绩表名
+     * @param classId 班级ID
+     * @param subjectId 学科ID
+     * @return 成绩列表
+     */
+    List<Score> getScoresByClassAndSubject(String tableName, String classId, String subjectId);
+
+    /**
+     * 根据学科获取成绩列表
+     * @param tableName 成绩表名
+     * @param subjectId 学科ID
+     * @return 成绩列表
+     */
+    List<Score> getScoresBySubject(String tableName, String subjectId);
+
+    /**
+     * 根据学生ID和学科ID获取成绩
+     * @param tableName 成绩表名
+     * @param studentId 学生ID
+     * @param subjectId 学科ID
+     * @return 成绩
+     */
+    Score getScoreByStudentAndSubject(String tableName, String studentId, String subjectId);
+
+    /**
+     * 获取学生在某学科的排名
+     * @param tableName 成绩表名
+     * @param studentId 学生ID
+     * @param subjectId 学科ID
+     * @return 排名
+     */
+    int getStudentRank(String tableName, String studentId, String subjectId);
+
+    /**
+     * 获取学生历史成绩
+     * @param studentId 学生ID
+     * @param subjectId 学科ID
+     * @return 历史成绩列表
+     */
+    List<Score> getStudentHistoryScores(String studentId, String subjectId);
 }

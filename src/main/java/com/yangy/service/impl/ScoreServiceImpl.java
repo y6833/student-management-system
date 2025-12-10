@@ -1202,5 +1202,204 @@ public class ScoreServiceImpl extends ServiceImpl<ScoreMapper, Score> implements
         return null;
     }
 
+    /**
+     * 根据班级和学科获取成绩列表
+     * @param tableName 成绩表名
+     * @param classId 班级ID
+     * @param subjectId 学科ID
+     * @return 成绩列表
+     */
+    @Override
+    public List<Score> getScoresByClassAndSubject(String tableName, String classId, String subjectId) {
+        // 获取班级所有学生的成绩
+        List<Score> scores = new ArrayList<>();
 
+        try {
+            // 获取班级所有学生
+            List<Student> students = studentService.getStudentsByClassId(classId);
+
+            // 获取每个学生的成绩
+            for (Student student : students) {
+                Score score = getScoreByStudentAndSubject(tableName, student.getId(), subjectId);
+                if (score != null) {
+                    scores.add(score);
+                }
+            }
+
+            // 按分数降序排序
+            scores.sort((s1, s2) -> Double.compare(s2.getScore(), s1.getScore()));
+
+            return scores;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ArrayList<>();
+        }
+    }
+
+    /**
+     * 根据学科获取成绩列表
+     * @param tableName 成绩表名
+     * @param subjectId 学科ID
+     * @return 成绩列表
+     */
+    @Override
+    public List<Score> getScoresBySubject(String tableName, String subjectId) {
+        try {
+            // 查询指定表中指定学科的所有成绩
+            String sql = "SELECT * FROM " + tableName + " WHERE " + subjectId + " IS NOT NULL";
+            List<Score> scores = new ArrayList<>();
+
+            // 使用JDBC执行SQL查询
+            Connection conn = getConnection();
+            if (conn != null) {
+                try (Statement stmt = conn.createStatement();
+                     ResultSet rs = stmt.executeQuery(sql)) {
+
+                    while (rs.next()) {
+                        Score score = new Score();
+                        score.setId(rs.getInt("score_id"));
+                        score.setStudentId(rs.getString("student_id"));
+                        score.setCourseId(subjectId);
+                        score.setScore(rs.getDouble(subjectId));
+                        scores.add(score);
+                    }
+                }
+                conn.close();
+            }
+
+            // 按分数降序排序
+            scores.sort((s1, s2) -> Double.compare(s2.getScore(), s1.getScore()));
+
+            return scores;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ArrayList<>();
+        }
+    }
+
+    /**
+     * 根据学生ID和学科ID获取成绩
+     * @param tableName 成绩表名
+     * @param studentId 学生ID
+     * @param subjectId 学科ID
+     * @return 成绩
+     */
+    @Override
+    public Score getScoreByStudentAndSubject(String tableName, String studentId, String subjectId) {
+        try {
+            // 查询指定表中指定学生的指定学科成绩
+            String sql = "SELECT * FROM " + tableName + " WHERE student_id = ? AND " + subjectId + " IS NOT NULL";
+
+            // 使用JDBC执行SQL查询
+            Connection conn = getConnection();
+            if (conn != null) {
+                try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+                    pstmt.setString(1, studentId);
+
+                    try (ResultSet rs = pstmt.executeQuery()) {
+                        if (rs.next()) {
+                            Score score = new Score();
+                            score.setId(rs.getInt("score_id"));
+                            score.setStudentId(studentId);
+                            score.setCourseId(subjectId);
+                            score.setScore(rs.getDouble(subjectId));
+                            return score;
+                        }
+                    }
+                }
+                conn.close();
+            }
+
+            return null;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    /**
+     * 获取学生在某学科的排名
+     * @param tableName 成绩表名
+     * @param studentId 学生ID
+     * @param subjectId 学科ID
+     * @return 排名
+     */
+    @Override
+    public int getStudentRank(String tableName, String studentId, String subjectId) {
+        try {
+            // 获取学生成绩
+            Score studentScore = getScoreByStudentAndSubject(tableName, studentId, subjectId);
+            if (studentScore == null) {
+                return 0;
+            }
+
+            // 获取所有成绩并排序
+            List<Score> allScores = getScoresBySubject(tableName, subjectId);
+
+            // 查找排名
+            int rank = 1;
+            for (Score score : allScores) {
+                if (score.getScore() > studentScore.getScore()) {
+                    rank++;
+                }
+            }
+
+            return rank;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return 0;
+        }
+    }
+
+    /**
+     * 获取学生历史成绩
+     * @param studentId 学生ID
+     * @param subjectId 学科ID
+     * @return 历史成绩列表
+     */
+    @Override
+    public List<Score> getStudentHistoryScores(String studentId, String subjectId) {
+        try {
+            List<Score> historyScores = new ArrayList<>();
+
+            // 获取所有考试
+            List<Examination> examinations = examinationService.getAll();
+
+            // 获取每次考试的成绩
+            for (Examination exam : examinations) {
+                String tableName = "ts_score_" + exam.getId();
+                Score score = getScoreByStudentAndSubject(tableName, studentId, subjectId);
+
+                if (score != null) {
+                    // 设置考试信息
+                    score.setExamId(exam.getId());
+                    score.setExamDate(exam.getExamDate());
+                    historyScores.add(score);
+                }
+            }
+
+            // 按考试日期排序
+            historyScores.sort((s1, s2) -> s1.getExamDate().compareTo(s2.getExamDate()));
+
+            return historyScores;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ArrayList<>();
+        }
+    }
+
+    /**
+     * 获取数据库连接
+     * @return 数据库连接
+     */
+    private Connection getConnection() {
+        try {
+            // 这里应该使用项目的数据源获取连接
+            // 这里只是一个示例，实际项目中应该使用注入的DataSource
+            return DriverManager.getConnection("jdbc:mysql://localhost:3306/student_management", "root", "root");
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
 }

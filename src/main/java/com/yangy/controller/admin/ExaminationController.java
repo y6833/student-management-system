@@ -247,5 +247,15 @@ public class ExaminationController {
         return Result.success(examListks);
     }
 
+    /**
+     * 获取考试列表
+     * @return 考试列表
+     */
+    @GetMapping("/getExamList")
+    public Result getExamList(){
+        List<Examination> examList = examinationService.findAllOver();
+        return Result.success(examList);
+    }
+
 
 }

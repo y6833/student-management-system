@@ -72,6 +72,16 @@ public class StudentController {
         return studentService.findAll();
     }
 
+    /**
+     * 获取学生列表
+     * @return 学生列表
+     */
+    @GetMapping("/list")
+    public Result getStudentList() {
+        List<Student> students = studentService.findAll();
+        return Result.success(students);
+    }
+
 
     //删除
     @DeleteMapping("/{id}")

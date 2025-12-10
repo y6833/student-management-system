@@ -21,6 +21,7 @@ public class Score {
     private Double averageClassScore;//班级平均分
     private Double averageGradeScore;//年级平均分
     private Date examDate;
+    private String examId; // 考试ID
 
     public Score(String studentId, String courseId, Double score, Double scoresMax, Double averageClassScore, Double averageGradeScore, Date examDate) {
         this.studentId = studentId;

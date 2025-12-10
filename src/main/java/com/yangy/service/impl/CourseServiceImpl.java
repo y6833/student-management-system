@@ -94,4 +94,13 @@ public class CourseServiceImpl extends ServiceImpl<CourseMapper, Course> impleme
         return courseMapper.getTypeById(id);
     }
 
+    /**
+     * 获取所有课程列表
+     * @return 课程列表
+     */
+    @Override
+    public List<Course> list() {
+        // 调用父类ServiceImpl的list方法
+        return super.list();
+    }
 }

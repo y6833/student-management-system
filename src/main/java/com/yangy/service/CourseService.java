@@ -36,4 +36,10 @@ public interface CourseService {
     Integer getFullmarksById(String s);
 
     Integer getTypeById(String course);
+
+    /**
+     * 获取所有课程列表
+     * @return 课程列表
+     */
+    List<Course> list();
 }
